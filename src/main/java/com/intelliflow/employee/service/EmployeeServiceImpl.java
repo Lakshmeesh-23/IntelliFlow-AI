@@ -1,5 +1,7 @@
 package com.intelliflow.employee.service;
 
+import com.intelliflow.department.entity.Department;
+import com.intelliflow.department.repository.DepartmentRepository;
 import com.intelliflow.employee.dto.EmployeeDTO;
 import com.intelliflow.employee.entity.Employee;
 import com.intelliflow.employee.repository.EmployeeRepository;
@@ -13,7 +15,11 @@ import java.util.List;
 @RequiredArgsConstructor
 public class EmployeeServiceImpl implements EmployeeService {
 
+
     private final EmployeeRepository repository;
+
+    private final DepartmentRepository departmentRepository;
+
 
     @Override
     public Employee createEmployee(EmployeeDTO dto) {
@@ -29,13 +35,31 @@ public class EmployeeServiceImpl implements EmployeeService {
                 .status(dto.getStatus())
                 .build();
 
+
+        if(dto.getDepartmentId()!=null){
+
+            Department department =
+                    departmentRepository.findById(dto.getDepartmentId())
+                            .orElseThrow(() ->
+                                    new ResourceNotFoundException(
+                                            "Department not found"));
+
+            employee.setDepartment(department);
+        }
+
+
         return repository.save(employee);
     }
 
+
+
     @Override
     public List<Employee> getAllEmployees() {
+
         return repository.findAll();
     }
+
+
 
     @Override
     public Employee getEmployeeById(Long id) {
@@ -46,10 +70,14 @@ public class EmployeeServiceImpl implements EmployeeService {
                                 "Employee not found with id : " + id));
     }
 
+
+
     @Override
     public Employee updateEmployee(Long id, EmployeeDTO dto) {
 
+
         Employee employee = getEmployeeById(id);
+
 
         employee.setFirstName(dto.getFirstName());
         employee.setLastName(dto.getLastName());
@@ -60,14 +88,32 @@ public class EmployeeServiceImpl implements EmployeeService {
         employee.setJoiningDate(dto.getJoiningDate());
         employee.setStatus(dto.getStatus());
 
+
+        if(dto.getDepartmentId()!=null){
+
+            Department department =
+                    departmentRepository.findById(dto.getDepartmentId())
+                            .orElseThrow(() ->
+                                    new ResourceNotFoundException(
+                                            "Department not found"));
+
+
+            employee.setDepartment(department);
+        }
+
+
         return repository.save(employee);
     }
 
+
+
     @Override
     public void deleteEmployee(Long id) {
+
 
         Employee employee = getEmployeeById(id);
 
         repository.delete(employee);
     }
+
 }
